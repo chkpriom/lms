@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHub - Learning Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cream: #EBF4DD;
+            --sage: #90AB8B;
+            --forest: #5A7863;
+            --slate: #3B4953;
+            --olive: #97A87A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #d8e8c4 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--slate);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--forest) 0%, var(--sage) 100%);
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(59, 73, 83, 0.15);
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(235, 244, 221, 0.1) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            color: var(--cream);
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            color: rgba(235, 244, 221, 0.9);
+            font-size: 1.3em;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-bar {
+            background: white;
+            color: var(--slate);
+            padding: 24px 32px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(59, 73, 83, 0.1);
+            border: 2px solid var(--sage);
+        }
+
+        .user-bar.show {
+            display: flex;
+        }
+
+        .user-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--forest), var(--olive));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(90, 120, 99, 0.3);
+        }
+
+        .balance-badge {
+            background: linear-gradient(135deg, var(--forest), var(--olive));
+            color: var(--cream);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(90, 120, 99, 0.3);
+        }
+
+        .logout-btn {
+            background: var(--cream);
+            border: 2px solid var(--forest);
+            color: var(--forest);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--forest);
+            color: var(--cream);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(90, 120, 99, 0.3);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            background: white;
+            border: 2px solid var(--sage);
+            color: var(--slate);
+            padding: 18px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(144, 171, 139, 0.1);
+            text-align: center;
+            display: none;
+            /* Hidden by default, shown based on role */
+        }
+
+        .tab:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(144, 171, 139, 0.2);
+            border-color: var(--forest);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--forest) 0%, var(--olive) 100%);
+            color: var(--cream);
+            border-color: var(--forest);
+            box-shadow: 0 8px 20px rgba(90, 120, 99, 0.4);
+        }
+
+        .tab-icon {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 44px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(59, 73, 83, 0.12);
+            min-height: 450px;
+            border: 2px solid var(--sage);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 28px;
+            margin-top: 32px;
+        }
+
+        .course-card {
+            background: linear-gradient(135deg, #ffffff 0%, var(--cream) 100%);
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(90, 120, 99, 0.12);
+            transition: all 0.3s;
+            border: 2px solid var(--sage);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--forest), var(--olive));
+        }
+
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(90, 120, 99, 0.2);
+            border-color: var(--forest);
+        }
+
+        .course-title {
+            color: var(--slate);
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 16px;
+            margin-top: 12px;
+        }
+
+        .course-desc {
+            color: #697a6f;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .course-instructor {
+            color: var(--forest);
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .course-price {
+            font-size: 2.2em;
+            font-weight: 800;
+            color: var(--forest);
+            margin: 16px 0;
+        }
+
+        .course-id {
+            font-size: 0.85em;
+            color: #7a8c82;
+            background: rgba(144, 171, 139, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--forest) 0%, var(--olive) 100%);
+            color: var(--cream);
+            border: none;
+            padding: 16px 36px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 6px 18px rgba(90, 120, 99, 0.3);
+        }
+
+        .btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 28px rgba(90, 120, 99, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--sage), var(--olive));
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+        }
+
+        .form-card {
+            background: var(--cream);
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+            border: 2px solid var(--sage);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--slate);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--sage);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--forest);
+            box-shadow: 0 0 0 4px rgba(90, 120, 99, 0.1);
+        }
+
+        .alert {
+            padding: 22px;
+            border-radius: 14px;
+            margin: 22px 0;
+            font-weight: 600;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 6px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 6px solid #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 6px solid #17a2b8;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 28px rgba(253, 203, 110, 0.3);
+            border: 2px solid #f39c12;
+        }
+
+        .demo-box h3 {
+            color: var(--slate);
+            margin-bottom: 18px;
+            font-size: 1.4em;
+        }
+
+        .demo-account {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid var(--sage);
+        }
+
+        .transaction-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            border-left: 6px solid var(--forest);
+            box-shadow: 0 6px 18px rgba(90, 120, 99, 0.1);
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .status-badge {
+            padding: 10px 18px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-validated {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .certificate-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 36px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 16px 40px rgba(243, 156, 18, 0.3);
+            border: 6px solid #f39c12;
+            position: relative;
+        }
+
+        .certificate-card::before {
+            content: '🏆';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3.5em;
+            opacity: 0.3;
+        }
+
+        .certificate-number {
+            font-size: 1.6em;
+            font-weight: 800;
+            color: #d35400;
+            margin: 18px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--forest) 0%, var(--olive) 100%);
+            color: var(--cream);
+            padding: 36px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(90, 120, 99, 0.3);
+        }
+
+        .stat-value {
+            font-size: 3.2em;
+            font-weight: 800;
+            margin: 12px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px 24px;
+            color: var(--sage);
+        }
+
+        .empty-state-icon {
+            font-size: 4.5em;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            color: var(--slate);
+            margin-bottom: 28px;
+            font-size: 2.2em;
+            font-weight: 800;
+        }
+
+        h3 {
+            color: var(--slate);
+            margin: 32px 0 18px 0;
+            font-size: 1.6em;
+            font-weight: 700;
+        }
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e1ead6;
+            transition: background 0.2s;
+        }
+
+        .account-row:last-child {
+            border-bottom: none;
+        }
+
+        .account-row:hover {
+            background-color: var(--cream);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 44px;
+            font-size: 1.3em;
+            color: var(--forest);
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 EduHub</h1>
+            <p class="subtitle">Your Gateway to Knowledge & Growth</p>
+        </div>
+
+        <div class="user-bar" id="userBar">
+            <div class="user-bar-left">
+                <div class="user-avatar" id="userAvatar">👤</div>
+                <div>
+                    <div style="font-size: 1.4em; font-weight: 700;" id="userName">Guest</div>
+                    <div style="opacity: 0.8;" id="userRole">Not logged in</div>
+                </div>
+            </div>
+            <div>
+                <span class="balance-badge">💰 $<span id="userBalance">0</span></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <!-- Universal -->
+            <button class="tab" id="tab-auth" onclick="showTab('auth')">
+                <span class="tab-icon">🔐</span>
+                Login
+            </button>
+
+            <!-- Learner Tabs -->
+            <button class="tab" id="tab-courses" onclick="showTab('courses')">
+                <span class="tab-icon">📚</span>
+                Courses
+            </button>
+            <button class="tab" id="tab-purchase" onclick="showTab('purchase')">
+                <span class="tab-icon">💳</span>
+                Purchase
+            </button>
+            <button class="tab" id="tab-certificates" onclick="showTab('certificates')">
+                <span class="tab-icon">🎖️</span>
+                Certificates
+            </button>
+            <button class="tab" id="tab-profile" onclick="showTab('profile')">
+                <span class="tab-icon">👤</span>
+                Profile
+            </button>
+
+            <!-- Instructor Tabs -->
+            <button class="tab" id="tab-instructor" onclick="showTab('instructor')">
+                <span class="tab-icon">👨‍🏫</span>
+                Dashboard
+            </button>
+
+            <!-- Bank Tabs -->
+            <button class="tab" id="tab-bank" onclick="showTab('bank')">
+                <span class="tab-icon">🏦</span>
+                Bank Admin
+            </button>
+        </div>
+
+        <!-- Auth Tab -->
+        <div id="auth" class="tab-content">
+            <div class="demo-box">
+                <h3>🔑 Demo Accounts - Quick Login</h3>
+                <div class="demo-account">
+                    <div>
+                        <strong>👨‍🎓 Learner</strong><br>
+                        <small>john@example.com | learner123</small>
+                    </div>
+                    <button class="btn" onclick="quickLogin('john@example.com', 'learner123')">Login</button>
+                </div>
+                <div class="demo-account">
+                    <div>
+                        <strong>👨‍🏫 Instructor</strong><br>
+                        <small>sarah@lms.com | instructor123</small>
+                    </div>
+                    <button class="btn" onclick="quickLogin('sarah@lms.com', 'instructor123')">Login</button>
+                </div>
+                <!-- <div class="demo-account">
+                    <div>
+                        <strong>🏢 Organization</strong><br>
+                        <small>admin@lms.com | admin123</small>
+                    </div>
+                    <button class="btn" onclick="quickLogin('admin@lms.com', 'admin123')">Login</button>
+                </div> -->
+                <div class="demo-account">
+                    <div>
+                        <strong>🏦 Bank Admin</strong><br>
+                        <small>bank@lms.com | bank123</small>
+                    </div>
+                    <button class="btn" onclick="quickLogin('bank@lms.com', 'bank123')">Login</button>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2>Login to Your Account</h2>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <button class="btn" onclick="login()">🔓 Login</button>
+            </div>
+
+            <div class="form-card">
+                <h2>Create New Account</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Choose a strong password">
+                </div>
+                <div class="form-group">
+                    <label>I am a</label>
+                    <select id="regRole">
+                        <option value="learner">Student/Learner</option>
+                        <option value="instructor">Instructor/Teacher</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="register()">📝 Create Account</button>
+            </div>
+
+            <div id="authMessage"></div>
+        </div>
+
+        <!-- Courses Tab (Learner/Public) -->
+        <div id="courses" class="tab-content">
+            <h2>Available Courses</h2>
+            <button class="btn" onclick="loadCourses()">🔄 Refresh Courses</button>
+            <div id="coursesList" class="course-grid"></div>
+        </div>
+
+        <!-- Purchase Tab (Learner) -->
+        <div id="purchase" class="tab-content">
+            <h2>Purchase a Course</h2>
+            <div class="form-card">
+                <div class="form-group">
+                    <label>Course ID</label>
+                    <input type="text" id="purchaseCourseId" placeholder="Copy from course list">
+                    <small style="color: #697a6f; display: block; margin-top: 8px;">
+                        💡 Tip: Go to Courses tab, copy the Course ID, and paste it here
+                    </small>
+                </div>
+                <button class="btn" onclick="purchaseCourse()">💳 Purchase Course</button>
+            </div>
+            <div id="purchaseMessage"></div>
+        </div>
+
+        <!-- Instructor Dashboard -->
+        <div id="instructor" class="tab-content">
+            <h2>Instructor Dashboard</h2>
+
+            <div class="form-card">
+                <h3>📋 Pending Transactions</h3>
+                <button class="btn" onclick="getPendingTransactions()">View Pending Transactions</button>
+                <div id="pendingList"></div>
+            </div>
+
+            <div class="form-card">
+                <h3>✅ Validate a Transaction</h3>
+                <div class="form-group">
+                    <label>Transaction ID</label>
+                    <input type="text" id="transactionId" placeholder="From pending transactions above">
+                </div>
+                <button class="btn btn-success" onclick="validateTransaction()">✓ Validate & Complete Payment</button>
+            </div>
+
+            <div class="form-card">
+                <h3>📤 Upload New Course (Earn $5,000)</h3>
+                <div class="form-group">
+                    <label>Course Title</label>
+                    <input type="text" id="courseTitle" placeholder="Introduction to...">
+                </div>
+                <div class="form-group">
+                    <label>Course Description</label>
+                    <textarea id="courseDesc" rows="4" placeholder="Describe your course..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" id="coursePrice" placeholder="1500" value="1500">
+                </div>
+                <button class="btn" onclick="uploadCourse()">📤 Upload Course & Get $5,000</button>
+            </div>
+
+            <div id="instructorMessage"></div>
+        </div>
+
+        <!-- Bank Dashboard -->
+        <div id="bank" class="tab-content">
+            <h2>🏦 Central Bank Dashboard</h2>
+            <p class="course-desc">Manage all user accounts and monitor financial health.</p>
+            <button class="btn" onclick="loadAllUsers()">🔄 Refresh User Accounts</button>
+
+            <div class="form-card" style="margin-top: 20px;">
+                <h3>👥 User Bank Accounts</h3>
+                <div id="bankUserList"></div>
+            </div>
+        </div>
+
+        <!-- Certificates Tab (Learner) -->
+        <div id="certificates" class="tab-content">
+            <h2>Your Certificates</h2>
+            <button class="btn" onclick="getCertificates()">🎖️ Load My Certificates</button>
+
+            <div class="form-card" style="margin-top: 32px;">
+                <h3>✅ Complete a Course</h3>
+                <div class="form-group">
+                    <label>Enrollment ID</label>
+                    <input type="text" id="enrollmentId" placeholder="From your transaction history">
+                    <small style="color: #697a6f; display: block; margin-top: 8px;">
+                        💡 Go to Profile tab → View Transaction History to find your enrollment ID
+                    </small>
+                </div>
+                <button class="btn btn-success" onclick="completeCourse()">✓ Mark Complete & Get Certificate</button>
+            </div>
+
+            <div id="certificatesList"></div>
+        </div>
+
+        <!-- Profile Tab (Universal but content varies) -->
+        <div id="profile" class="tab-content">
+            <h2>My Profile & Balance</h2>
+            <button class="btn" onclick="getBalance()">💰 Refresh Balance</button>
+            <div id="balanceInfo" class="grid-2" style="margin: 32px 0;"></div>
+
+            <div class="form-card" id="profileBankSetup">
+                <h3>🏦 Setup Bank Account (Required for Learners)</h3>
+                <p style="color: #697a6f; margin-bottom: 22px;">
+                    As a learner, you need to link your bank account to purchase courses. Enter your bank account
+                    details below.
+                </p>
+                <div class="form-group">
+                    <label>Bank Account Number</label>
+                    <input type="text" id="bankAccountNumber" placeholder="Enter your account number">
+                </div>
+                <div class="form-group">
+                    <label>Account Secret/PIN</label>
+                    <input type="password" id="bankSecret" placeholder="Enter your secret PIN">
+                </div>
+                <button class="btn" onclick="setupBankAccount()">🏦 Setup Bank Account</button>
+                <div id="bankMessage"></div>
+            </div>
+
+            <h3>📊 Transaction History</h3>
+            <button class="btn" onclick="getTransactionHistory()">View All Transactions</button>
+            <div id="transactionHistory"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token') || '';
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+        function updateUserInfo() {
+            if (currentUser.name) {
+                document.getElementById('userBar').classList.add('show');
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+                document.getElementById('userBalance').textContent = (currentUser.balance || 0).toFixed(2);
+
+                const emoji = currentUser.role === 'instructor' ? '👨‍🏫' : currentUser.role === 'learner' ? '👨‍🎓' : currentUser.role === 'bank' ? '🏦' : '🏢';
+                document.getElementById('userAvatar').textContent = emoji;
+
+                // Set UI based on role
+                configureRoleBasedUI(currentUser.role);
+            } else {
+                // Default view for guests
+                configureRoleBasedUI('guest');
+            }
+        }
+
+        function configureRoleBasedUI(role) {
+            // Hide all tabs first
+            document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+
+            // Show tabs based on role
+            if (role === 'learner') {
+                document.getElementById('tab-courses').style.display = 'block';
+                document.getElementById('tab-purchase').style.display = 'block';
+                document.getElementById('tab-certificates').style.display = 'block';
+                document.getElementById('tab-profile').style.display = 'block';
+
+                // Learner specific profile elements
+                document.getElementById('profileBankSetup').style.display = 'block';
+                if (currentUser.bankAccountNumber) document.getElementById('profileBankSetup').style.display = 'none';
+
+            } else if (role === 'instructor') {
+                document.getElementById('tab-instructor').style.display = 'block';
+                document.getElementById('tab-profile').style.display = 'block';
+                // Instructor shouldn't see learner stuff
+                document.getElementById('profileBankSetup').style.display = 'none';
+
+            } else if (role === 'bank') {
+                document.getElementById('tab-bank').style.display = 'block';
+                document.getElementById('tab-profile').style.display = 'block';
+                document.getElementById('profileBankSetup').style.display = 'none';
+
+            } else if (role === 'organization') {
+                // Organization sees instructor tab mainly so they can see transactions? 
+                // Or separate dashboard. For now, letting them access instructor dashboard logic + profile
+                document.getElementById('tab-instructor').style.display = 'block';
+                document.getElementById('tab-profile').style.display = 'block';
+            } else {
+                // Guest
+                document.getElementById('tab-auth').style.display = 'block';
+                // Show auth tab by default
+                showTab('auth');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            token = '';
+            currentUser = {};
+            document.getElementById('userBar').classList.remove('show');
+            showMessage('authMessage', 'success', 'Logged out successfully!');
+            // Reset to guest view
+            configureRoleBasedUI('guest');
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            const tabBtn = document.getElementById(`tab-${tabName}`);
+            if (tabBtn) tabBtn.classList.add('active');
+
+            const content = document.getElementById(tabName);
+            if (content) content.classList.add('active');
+        }
+
+        function showMessage(elementId, type, message) {
+            const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-info';
+            const el = document.getElementById(elementId);
+            if (el) el.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+        }
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (token) {
+                    options.headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Something went wrong');
+                }
+
+                return data;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Load courses
+        window.loadCourses = async function () {
+            try {
+                const response = await apiCall('/courses');
+                const courses = response.data.courses;
+
+                const html = courses.map(course => `
+                    <div class="course-card">
+                        <div class="course-title">${course.title}</div>
+                        <div class="course-desc">${course.description}</div>
+                        <div class="course-instructor">👨‍🏫 ${course.instructor ? course.instructor.name : 'Unknown'}</div>
+                        <div class="course-price">$${course.price}</div>
+                        <div class="course-id">ID: ${course.id}</div>
+                        ${currentUser.role === 'learner' ?
+                        `<button class="btn" style="margin-top: 10px; width: 100%;" onclick="buyCourse(${course.id})">🛒 Buy Now</button>`
+                        : ''}
+                    </div>
+                `).join('');
+
+                document.getElementById('coursesList').innerHTML = html || '<div class="empty-state"><div class="empty-state-icon">📚</div><div>No courses available</div></div>';
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        // Buy Course Helper
+        window.buyCourse = function (courseId) {
+            showTab('purchase');
+            document.getElementById('purchaseCourseId').value = courseId;
+            // Scroll to top
+            window.scrollTo(0, 0);
+        };
+
+        // Login
+        window.login = async function () {
+            try {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                if (!email || !password) {
+                    showMessage('authMessage', 'error', 'Please enter email and password');
+                    return;
+                }
+
+                const response = await apiCall('/auth/login', 'POST', { email, password });
+
+                token = response.data.token;
+                currentUser = response.data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+
+                updateUserInfo();
+
+                // Redirect logic based on role
+                if (currentUser.role === 'learner') showTab('courses');
+                else if (currentUser.role === 'instructor') showTab('instructor');
+                else if (currentUser.role === 'bank') showTab('bank');
+                else if (currentUser.role === 'organization') showTab('instructor');
+
+                showMessage('authMessage', 'success', response.message);
+
+                // Preload necessary data
+                if (currentUser.role === 'learner') loadCourses();
+                if (currentUser.role === 'bank') loadAllUsers();
+
+            } catch (error) {
+                showMessage('authMessage', 'error', error.message);
+            }
+        };
+
+        // Quick login
+        window.quickLogin = async function (email, password) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = password;
+            await login();
+        };
+
+        // Register
+        window.register = async function () {
+            try {
+                const name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const role = document.getElementById('regRole').value;
+
+                if (!name || !email || !password) {
+                    showMessage('authMessage', 'error', 'Please fill all fields');
+                    return;
+                }
+
+                const response = await apiCall('/auth/register', 'POST', { name, email, password, role });
+
+                token = response.data.token;
+                currentUser = response.data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+
+                updateUserInfo();
+                if (currentUser.role === 'learner') showTab('courses');
+                else if (currentUser.role === 'instructor') showTab('instructor');
+
+                showMessage('authMessage', 'success', response.message);
+            } catch (error) {
+                showMessage('authMessage', 'error', error.message);
+            }
+        };
+
+        // Purchase course
+        window.purchaseCourse = async function () {
+            try {
+                const courseId = document.getElementById('purchaseCourseId').value;
+
+                if (!courseId) {
+                    showMessage('purchaseMessage', 'error', 'Please enter a course ID');
+                    return;
+                }
+
+                const response = await apiCall('/transactions/purchase', 'POST', { courseId });
+                showMessage('purchaseMessage', 'success', response.message);
+
+                // Refresh balance automatically
+                await getBalance();
+
+            } catch (error) {
+                showMessage('purchaseMessage', 'error', error.message);
+            }
+        };
+
+        // Get pending transactions
+        window.getPendingTransactions = async function () {
+            try {
+                const response = await apiCall('/transactions/pending');
+                const transactions = response.data.transactions;
+
+                if (transactions.length === 0) {
+                    document.getElementById('pendingList').innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>No pending transactions</div></div>';
+                    return;
+                }
+
+                const html = transactions.map(t => `
+                    <div class="transaction-card">
+                        <div class="transaction-header">
+                            <strong>${t.course.title}</strong>
+                            <span class="status-badge status-pending">${t.status}</span>
+                        </div>
+                        <div>Learner: ${t.learner.name}</div>
+                        <div>Amount: $${t.amount}</div>
+                        <div style="margin-top: 10px; font-family: 'Courier New', monospace; background: var(--cream); padding: 8px; border-radius: 8px;">
+                            Transaction ID: ${t.id}
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('pendingList').innerHTML = html;
+            } catch (error) {
+                showMessage('instructorMessage', 'error', error.message);
+            }
+        };
+
+        // Validate transaction
+        window.validateTransaction = async function () {
+            try {
+                const transactionId = document.getElementById('transactionId').value;
+
+                if (!transactionId) {
+                    showMessage('instructorMessage', 'error', 'Please enter a transaction ID');
+                    return;
+                }
+
+                const response = await apiCall(`/transactions/${transactionId}/validate`, 'POST');
+                showMessage('instructorMessage', 'success', response.message);
+                getPendingTransactions();
+
+                // Refresh balance automatically (instructor payout)
+                await getBalance();
+            } catch (error) {
+                showMessage('instructorMessage', 'error', error.message);
+            }
+        };
+
+        // Upload course
+        window.uploadCourse = async function () {
+            try {
+                const title = document.getElementById('courseTitle').value;
+                const description = document.getElementById('courseDesc').value;
+                const price = document.getElementById('coursePrice').value;
+
+                if (!title || !description || !price) {
+                    showMessage('instructorMessage', 'error', 'Please fill all fields');
+                    return;
+                }
+
+                const response = await apiCall('/courses', 'POST', { title, description, price: parseFloat(price) });
+                showMessage('instructorMessage', 'success', response.message);
+
+                // Refresh balance automatically (upload bonus)
+                await getBalance();
+            } catch (error) {
+                showMessage('instructorMessage', 'error', error.message);
+            }
+        };
+
+        // Get certificates
+        window.getCertificates = async function () {
+            try {
+                const response = await apiCall('/certificates');
+                const certificates = response.data.certificates;
+
+                if (certificates.length === 0) {
+                    document.getElementById('certificatesList').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎖️</div><div>No certificates yet</div></div>';
+                    return;
+                }
+
+                const html = certificates.map(cert => `
+                    <div class="certificate-card">
+                        <h3>🎓 Certificate of Completion</h3>
+                        <div class="certificate-number">${cert.certificateNumber}</div>
+                        <div><strong>Course:</strong> ${cert.course.title}</div>
+                        <div><strong>Issued:</strong> ${new Date(cert.issuedAt).toLocaleDateString()}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('certificatesList').innerHTML = html;
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        // Complete course
+        window.completeCourse = async function () {
+            try {
+                const enrollmentId = document.getElementById('enrollmentId').value;
+
+                if (!enrollmentId) {
+                    showMessage('enrollmentMessage', 'error', 'Please enter an enrollment ID');
+                    return;
+                }
+
+                const response = await apiCall(`/certificates/complete/${enrollmentId}`, 'POST');
+                showMessage('certificatesList', 'success', response.message);
+                getCertificates();
+            } catch (error) {
+                showMessage('certificatesList', 'error', error.message);
+            }
+        };
+
+        // Get balance
+        window.getBalance = async function () {
+            try {
+                const response = await apiCall('/users/balance');
+                const { name, role, balance } = response.data;
+
+                // Update local storage and UI
+                currentUser.balance = balance;
+                localStorage.setItem('user', JSON.stringify(currentUser));
+
+                // Update header immediately
+                document.getElementById('userBalance').textContent = (balance || 0).toFixed(2);
+
+                // Update profile view if on profile tab
+                const profileBalance = document.getElementById('balanceInfo');
+                if (profileBalance) {
+                    profileBalance.innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-label">Your Balance</div>
+                            <div class="stat-value">$${balance.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Account Type</div>
+                            <div class="stat-value">${role.toUpperCase()}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        // Setup bank account
+        window.setupBankAccount = async function () {
+            try {
+                const accountNumber = document.getElementById('bankAccountNumber').value;
+                const secret = document.getElementById('bankSecret').value;
+
+                if (!accountNumber || !secret) {
+                    showMessage('bankMessage', 'error', 'Please fill all fields');
+                    return;
+                }
+
+                const response = await apiCall('/users/bank-account', 'POST', { accountNumber, secret });
+                showMessage('bankMessage', 'success', response.message);
+
+                // Update user locally to hide the form
+                currentUser.bankAccountNumber = response.data.bankAccount.accountNumber;
+                currentUser.balance = response.data.balance; // Update balance from response (bonus)
+                localStorage.setItem('user', JSON.stringify(currentUser));
+
+                updateUserInfo(); // This will trigger UI refresh and hide the bank form
+            } catch (error) {
+                showMessage('bankMessage', 'error', error.message);
+            }
+        };
+
+        // Get all users for Bank Dashboard
+        window.loadAllUsers = async function () {
+            try {
+                const response = await apiCall('/users');
+                const users = response.data.users;
+
+                const html = users.map(u => `
+                    <div class="account-row">
+                        <div>
+                            <div style="font-weight: 700;">${u.name}</div>
+                            <div style="color: #697a6f; font-size: 0.9em;">${u.email}</div>
+                            <div style="font-size: 0.8em; background: #e2e8f0; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 4px;">${u.role.toUpperCase()}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.2em; font-weight: 800; color: var(--forest);">$${u.balance}</div>
+                            ${u.bankAccountNumber ?
+                        `<div style="font-family: monospace; color: var(--slate); font-size: 0.9em;">Acct: ${u.bankAccountNumber}</div>` :
+                        '<div style="color: #a0aec0; font-size: 0.9em;">No Bank Acct</div>'}
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('bankUserList').innerHTML = html;
+
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Get transaction history
+        window.getTransactionHistory = async function () {
+            try {
+                const response = await apiCall('/transactions/history');
+                const transactions = response.data.transactions;
+
+                if (transactions.length === 0) {
+                    document.getElementById('transactionHistory').innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div>No transactions yet</div></div>';
+                    return;
+                }
+
+                const html = transactions.map(t => `
+                    <div class="transaction-card">
+                        <div class="transaction-header">
+                            <strong>${t.course ? t.course.title : 'Unknown Course'}</strong>
+                            <span class="status-badge status-${t.status}">${t.status}</span>
+                        </div>
+                        <div>Amount: $${t.amount}</div>
+                        <div>Date: ${new Date(t.createdAt).toLocaleDateString()}</div>
+                        ${t.relatedEnrollment ? `<div style="margin-top: 10px; background: var(--cream); padding: 8px; border-radius: 8px; font-family: 'Courier New', monospace;">
+                            Enrollment ID: ${t.relatedEnrollment.id}
+                        </div>` : ''}
+                    </div>
+                `).join('');
+
+                document.getElementById('transactionHistory').innerHTML = html;
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        // Initial check
+        updateUserInfo();
+    </script>
+</body>
+
+</html>
